@@ -1,17 +1,25 @@
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class SearchMethods {
 
 
-    final UniqueSearcherInterface languageSearch = Movie::getLanguages;
-    final UniqueSearcherInterface genreSearch = Movie::getGenres;
+    final GetListOfStringsInterface languages = Movie::getLanguages;
+    final GetListOfStringsInterface genres = Movie::getGenres;
+    final GetListOfStringsInterface cast = Movie::getCast;
 
     //Högre ordningens funktion.
-    public int searchForUniqueValues(UniqueSearcherInterface usi, List<Movie> movieList) {
-        return movieList.stream().flatMap(movie -> usi.search(movie).stream()).
+    public int searchForUniqueValues(GetListOfStringsInterface value, List<Movie> movieList) {
+        return movieList.stream().flatMap(movie -> value.extract(movie).stream()).
                 distinct().mapToInt(s -> 1).sum();
+    }
+
+    //Högre ordningens funktion.
+    public Map<String, List<String>> groupBy(GetListOfStringsInterface value, List<Movie> movieList) {
+        return movieList.stream().flatMap(movie -> value.extract(movie).stream()).
+                collect(Collectors.groupingBy(s -> s));
     }
 
     public int howManyMovies(List<Movie> movieList) {
@@ -23,7 +31,7 @@ public class SearchMethods {
     }
 
     public int howManyUniqueGenres(List<Movie> movieList) {
-        return searchForUniqueValues(genreSearch, movieList);
+        return searchForUniqueValues(genres, movieList);
     }
 
     public List<String> actorsInHighestRatedMovie(List<Movie> movieList) {
@@ -36,7 +44,7 @@ public class SearchMethods {
     }
 
     public int allUniqueLanguages(List<Movie> movieList) {
-        return searchForUniqueValues(languageSearch, movieList);
+        return searchForUniqueValues(languages, movieList);
     }
 
     public boolean anyDoubletteTitles(List<Movie> movieList) {
@@ -44,14 +52,12 @@ public class SearchMethods {
     }
 
     public int amountOfActorsInMoreThanOneMovie(List<Movie> movieList) {
-        return movieList.stream().flatMap(movie -> movie.getCast().stream()).
-                collect(Collectors.groupingBy(s -> s)).values().stream().
+        return groupBy(cast, movieList).values().stream().
                 filter(l -> l.size() > 1).mapToInt(l -> 1).sum();
     }
 
     public String actorInTheMostMovies(List<Movie> movieList) {
-        return movieList.stream().flatMap(movie -> movie.getCast().stream()).
-                collect(Collectors.groupingBy(s -> s)).values().stream().
+        return groupBy(cast, movieList).values().stream().
                 max(Comparator.comparingInt(List::size)).orElseThrow().getFirst();
     }
 }
