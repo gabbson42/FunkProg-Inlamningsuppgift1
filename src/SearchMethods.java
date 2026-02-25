@@ -19,7 +19,7 @@ public class SearchMethods {
     }
 
     public int lengthOfLongestMovie(List<Movie> movieList) {
-        return movieList.stream().mapToInt(Movie::getRuntime).max().getAsInt();
+        return movieList.stream().mapToInt(Movie::getRuntime).max().orElse(0);
     }
 
     public int howManyUniqueGenres(List<Movie> movieList) {
@@ -28,11 +28,11 @@ public class SearchMethods {
 
     public List<String> actorsInHighestRatedMovie(List<Movie> movieList) {
         return movieList.stream().max(Comparator.comparingDouble(Movie::getImdbRating)).
-                map(Movie::getCast).get();
+                map(Movie::getCast).orElseThrow();
     }
 
     public String movieWithTheFewestActorsListed(List<Movie> movieList) {
-        return movieList.stream().min(Comparator.comparingInt(m -> m.getCast().size())).map(Movie::getTitle).get();
+        return movieList.stream().min(Comparator.comparingInt(m -> m.getCast().size())).map(Movie::getTitle).orElse("No value found");
     }
 
     public int allUniqueLanguages(List<Movie> movieList) {
@@ -52,6 +52,6 @@ public class SearchMethods {
     public String actorInTheMostMovies(List<Movie> movieList) {
         return movieList.stream().flatMap(movie -> movie.getCast().stream()).
                 collect(Collectors.groupingBy(s -> s)).values().stream().
-                max(Comparator.comparingInt(List::size)).get().getFirst();
+                max(Comparator.comparingInt(List::size)).orElseThrow().getFirst();
     }
 }
